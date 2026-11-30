@@ -23,6 +23,12 @@ public class SignalHouseResponse
     public string? Error { get; set; }
 
     /// <summary>
+    /// The API error body's <c>details</c> value (an object or array) on a non-2xx response. Null when the body has
+    /// none. Read fields such as <c>code</c> and <c>retryAfterSeconds</c> from it, for example on a connector cap response.
+    /// </summary>
+    public JsonElement? Details { get; set; }
+
+    /// <summary>
     /// The HTTP status code returned by the server.
     /// </summary>
     public int Status { get; set; }

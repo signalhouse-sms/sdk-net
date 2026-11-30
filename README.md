@@ -138,7 +138,10 @@ JSON methods return a `SignalHouseResponse`:
 | `Success` | `bool`         | `true` when the HTTP status is 2xx             |
 | `Data`    | `JsonElement?` | Parsed JSON response body                      |
 | `Error`   | `string?`      | Error message (from response or reason phrase)  |
+| `Details` | `JsonElement?` | The API error body's `details`, when it has one |
 | `Status`  | `int`          | HTTP status code                               |
+
+Non-2xx responses carry `Details` when the API returns one. Connector tokens get 429 `CONNECTOR_CAP_EXCEEDED` (`code`, with `cap`, `limit` and `retryAfterSeconds`) or 503 `CONNECTOR_CAP_UNAVAILABLE` (with `retryAfterSeconds`). Wait `retryAfterSeconds` before retrying.
 
 `Compliance.GetFileAsync` returns `SignalHouseFileResponse` with the same status/error fields and `byte[]? Data`. It preserves file bytes without decoding them as JSON.
 

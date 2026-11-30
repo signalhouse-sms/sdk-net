@@ -94,7 +94,7 @@ public sealed class HttpClientWrapper
             };
         }
         var error = await ParseResponseAsync(httpResponse);
-        return new SignalHouseFileResponse { Success = false, Status = error.Status, Error = error.Error };
+        return new SignalHouseFileResponse { Success = false, Status = error.Status, Error = error.Error, Details = error.Details };
     }
 
     /// <summary>
@@ -223,6 +223,12 @@ public sealed class HttpClientWrapper
                             ? msgProp.GetString()
                             : msgProp.GetRawText();
                     }
+                }
+
+                // Pass the API error body's details through (e.g. details.code, details.retryAfterSeconds).
+                if (!httpResponse.IsSuccessStatusCode && root.ValueKind == JsonValueKind.Object && root.TryGetProperty("details", out var detailsProp))
+                {
+                    response.Details = detailsProp.Clone();
                 }
 
                 response.Data = root;
