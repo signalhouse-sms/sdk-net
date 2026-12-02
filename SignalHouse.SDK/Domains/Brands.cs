@@ -73,7 +73,7 @@ public sealed class BrandsDomain
     /// <summary>
     /// Create a new brand. Response brandId may be null until carrier assignment.
     /// </summary>
-    /// <param name="brandData">Brand creation payload (see API docs for required fields).</param>
+    /// <param name="brandData">Brand creation payload (see API docs for required fields). May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> CreateBrandAsync(Dictionary<string, object> brandData, RequestOptions? options = null)
     {
@@ -94,7 +94,7 @@ public sealed class BrandsDomain
     /// state, postalCode, country, firstName, lastName, and tollFree's businessRegistrationType, taxId, countryCode,
     /// taxIdIssuingCountry, businessStructure, industry, contactEmail, contactJobTitle and contactJobLevel.
     /// </summary>
-    /// <param name="brandData">Toll-Free brand creation payload (see API docs for required fields, including the tollFree sub-object). tollFree.supportPhone must be E.164 with an optional leading "+" and no spaces, parentheses or hyphens (e.g. "17025550100"). A group whose toll-free brands are reviewed when they're submitted must also send tollFree.businessStructure (CO_OPERATIVE, CORPORATION, LIMITED_LIABILITY_CORPORATION, NON_PROFIT_CORPORATION or PARTNERSHIP) and tollFree.industry (AGRICULTURE, AUTOMOTIVE, BANKING, CONSTRUCTION, CONSUMER, EDUCATION, ELECTRONICS, ENGINEERING, ENERGY, FAST_MOVING_CONSUMER_GOODS, FINANCIAL, FINTECH, FOOD_AND_BEVERAGE, GOVERNMENT, HEALTHCARE, HOSPITALITY, INSURANCE, JEWELRY, LEGAL, MANUFACTURING, MEDIA, NOT_FOR_PROFIT, OIL_AND_GAS, ONLINE, PROFESSIONAL_SERVICES, RAW_MATERIALS, REAL_ESTATE, RELIGION, RETAIL, TECHNOLOGY, TELECOMMUNICATIONS, TRANSPORTATION or TRAVEL), and for the contact named by firstName and lastName, tollFree.contactEmail (a valid email, at most 100 characters), tollFree.contactJobTitle (1 to 100 characters) and tollFree.contactJobLevel (DIRECTOR, GM, VP, CEO, CFO, GENERAL_COUNSEL or OTHER); its tollFree.countryCode must be "US" or "CA" and its state a 2-letter state or province code. Any other group gets 400 if it sends tollFree.businessStructure, industry, contactEmail, contactJobTitle or contactJobLevel.</param>
+    /// <param name="brandData">Toll-Free brand creation payload (see API docs for required fields, including the tollFree sub-object). tollFree.supportPhone must be E.164 with an optional leading "+" and no spaces, parentheses or hyphens (e.g. "17025550100"). A group whose toll-free brands are reviewed when they're submitted must also send tollFree.businessStructure (CO_OPERATIVE, CORPORATION, LIMITED_LIABILITY_CORPORATION, NON_PROFIT_CORPORATION or PARTNERSHIP) and tollFree.industry (AGRICULTURE, AUTOMOTIVE, BANKING, CONSTRUCTION, CONSUMER, EDUCATION, ELECTRONICS, ENGINEERING, ENERGY, FAST_MOVING_CONSUMER_GOODS, FINANCIAL, FINTECH, FOOD_AND_BEVERAGE, GOVERNMENT, HEALTHCARE, HOSPITALITY, INSURANCE, JEWELRY, LEGAL, MANUFACTURING, MEDIA, NOT_FOR_PROFIT, OIL_AND_GAS, ONLINE, PROFESSIONAL_SERVICES, RAW_MATERIALS, REAL_ESTATE, RELIGION, RETAIL, TECHNOLOGY, TELECOMMUNICATIONS, TRANSPORTATION or TRAVEL), and for the contact named by firstName and lastName, tollFree.contactEmail (a valid email, at most 100 characters), tollFree.contactJobTitle (1 to 100 characters) and tollFree.contactJobLevel (DIRECTOR, GM, VP, CEO, CFO, GENERAL_COUNSEL or OTHER); its tollFree.countryCode must be "US" or "CA" and its state a 2-letter state or province code. Any other group gets 400 if it sends tollFree.businessStructure, industry, contactEmail, contactJobTitle or contactJobLevel. May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> CreateTollFreeBrandAsync(Dictionary<string, object> brandData, RequestOptions? options = null)
     {
@@ -126,7 +126,7 @@ public sealed class BrandsDomain
     /// SHORT_CODE server-side; the synchronous response is a 201-created PENDING_APPROVAL record
     /// with an SCB-prefixed brandId.
     /// </summary>
-    /// <param name="brandData">Short Code payload with contact/address fields and a shortCode object.</param>
+    /// <param name="brandData">Short Code payload with contact/address fields and a shortCode object. May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     public async Task<SignalHouseResponse> CreateShortCodeBrandAsync(Dictionary<string, object> brandData, RequestOptions? options = null)
     {
         HttpClientWrapper.Require(new Dictionary<string, object?> { { "brandData", brandData } });

@@ -250,7 +250,7 @@ public sealed class CampaignsDomain
     /// <summary>
     /// Create a new campaign.
     /// </summary>
-    /// <param name="campaignData">Campaign creation payload. Optional "sampleMediaIds" (10DLC only): up to 5 mediaId strings from UploadSampleMediaAsync, attached to the TCR campaign as sample MMS media for carrier review.</param>
+    /// <param name="campaignData">Campaign creation payload. Optional "sampleMediaIds" (10DLC only): up to 5 mediaId strings from UploadSampleMediaAsync, attached to the TCR campaign as sample MMS media for carrier review. May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> CreateCampaignAsync(Dictionary<string, object> campaignData, RequestOptions? options = null)
     {
@@ -267,7 +267,7 @@ public sealed class CampaignsDomain
     /// nor the referenced Toll-Free landing page (tollFree.landingId) supplies one; termsAndConditionsLink likewise for
     /// tollFree.requiresTermsAndConditions. Precedence: campaign, brand, landing page.
     /// </summary>
-    /// <param name="campaignData">Toll-Free campaign creation payload (see API docs for required fields, including the tollFree sub-object).</param>
+    /// <param name="campaignData">Toll-Free campaign creation payload (see API docs for required fields, including the tollFree sub-object). May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> CreateTollFreeCampaignAsync(Dictionary<string, object> campaignData, RequestOptions? options = null)
     {
@@ -283,7 +283,7 @@ public sealed class CampaignsDomain
     /// external URLs are rejected). campaignData["shortCode"]["optInUrl"] (required) is the public HTTPS link to the live
     /// opt-in experience. Request or register the campaign's Short Code separately through the Numbers domain after creation.
     /// </summary>
-    /// <param name="campaignData">The Short Code campaign data, including the required shortCode.screenshotUrl and shortCode.optInUrl.</param>
+    /// <param name="campaignData">The Short Code campaign data, including the required shortCode.screenshotUrl and shortCode.optInUrl. May carry an optional "complianceScanId" (at most 64 characters): the website compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> CreateShortCodeCampaignAsync(
         Dictionary<string, object> campaignData,

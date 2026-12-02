@@ -20,18 +20,62 @@ public sealed class UsersAdminDomain
     /// <param name="email">Filter users by email (partial match).</param>
     /// <param name="userType">Filter users by type (user, service).</param>
     /// <param name="options">Optional per-request overrides.</param>
-    public async Task<SignalHouseResponse> GetUsersAsync(
+    public Task<SignalHouseResponse> GetUsersAsync(
         string? email = null,
         string? userType = null,
+        RequestOptions? options = null)
+        => GetUsersWithFiltersAsync(email: email, userType: userType, options: options);
+
+    /// <summary>
+    /// List users across all groups with the staff list filters. The filters apply without email; the API rejects
+    /// the combination with a 400.
+    /// </summary>
+    /// <param name="email">Filter users by email (partial match).</param>
+    /// <param name="userType">Filter users by type (user, service).</param>
+    /// <param name="groupIds">Only users whose active group is one of these group IDs, each sent as its own groupIds key.</param>
+    /// <param name="subgroupIds">Only users whose active group is the parent group of one of these subgroup IDs, each sent as its own subgroupIds key.</param>
+    /// <param name="status">Only users with one of these statuses (active, inactive), each sent as its own status key.</param>
+    /// <param name="options">Optional per-request overrides.</param>
+    public async Task<SignalHouseResponse> GetUsersWithFiltersAsync(
+        string? email = null,
+        string? userType = null,
+        IEnumerable<string>? groupIds = null,
+        IEnumerable<string>? subgroupIds = null,
+        IEnumerable<string>? status = null,
         RequestOptions? options = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
         {
             { "email", email },
             { "userType", userType },
+        }, new Dictionary<string, IEnumerable<string>?>
+        {
+            { "groupIds", groupIds },
+            { "subgroupIds", subgroupIds },
+            { "status", status },
         });
 
         return await _client.RequestAsync($"/user{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
+    /// Get the group and subgroup options for the admin users list filters, bounded and searchable.
+    /// </summary>
+    /// <param name="search">3 to 100 characters matched against group and subgroup IDs and names.</param>
+    /// <param name="limit">Maximum options of each kind (1 to 100, default 25).</param>
+    /// <param name="options">Optional per-request overrides.</param>
+    public async Task<SignalHouseResponse> GetUserFilterOptionsAsync(
+        string? search = null,
+        int? limit = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "search", search },
+            { "limit", limit?.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+        });
+
+        return await _client.RequestAsync($"/user/filter-options{qs}", HttpMethod.Get, options: options);
     }
 
     /// <summary>
@@ -68,10 +112,27 @@ public sealed class UsersDomain
     /// <summary>
     /// Get a list of users with optional filters.
     /// </summary>
-    public async Task<SignalHouseResponse> GetUsersAsync(
+    public Task<SignalHouseResponse> GetUsersAsync(
         string? id = null,
         string? groupId = null,
         string? userType = null,
+        RequestOptions? options = null)
+        => GetUsersWithFiltersAsync(id: id, groupId: groupId, userType: userType, options: options);
+
+    /// <summary>
+    /// Get a list of users with the staff list filters. The filters are staff-only and apply without id or groupId;
+    /// the API rejects the combination with a 400.
+    /// </summary>
+    /// <param name="groupIds">Only users whose active group is one of these group IDs, each sent as its own groupIds key.</param>
+    /// <param name="subgroupIds">Only users whose active group is the parent group of one of these subgroup IDs, each sent as its own subgroupIds key.</param>
+    /// <param name="status">Only users with one of these statuses (active, inactive), each sent as its own status key.</param>
+    public async Task<SignalHouseResponse> GetUsersWithFiltersAsync(
+        string? id = null,
+        string? groupId = null,
+        string? userType = null,
+        IEnumerable<string>? groupIds = null,
+        IEnumerable<string>? subgroupIds = null,
+        IEnumerable<string>? status = null,
         RequestOptions? options = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
@@ -79,6 +140,11 @@ public sealed class UsersDomain
             { "id", id },
             { "groupId", groupId },
             { "userType", userType },
+        }, new Dictionary<string, IEnumerable<string>?>
+        {
+            { "groupIds", groupIds },
+            { "subgroupIds", subgroupIds },
+            { "status", status },
         });
 
         return await _client.RequestAsync($"/user{qs}", HttpMethod.Get, options: options);

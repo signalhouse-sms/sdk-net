@@ -54,7 +54,7 @@ public sealed class AuthDomain
     /// <param name="password">The user's password.</param>
     /// <param name="options">Optional per-request overrides.</param>
     /// <param name="deviceToken">A trusted-device token from an earlier VerifyTwoFactorChallengeAsync; skips 2FA while valid.</param>
-    /// <returns>A response containing the JWT token, or { mfaRequired, challengeId, ... } when the account has 2FA on, or { token, twoFactorSetupRequired } (a setup-only session) when the user's group requires 2FA and they haven't turned it on.</returns>
+    /// <returns>A response containing the JWT token and the signed-in user's role ({ token, role }, for feature-gating), or { mfaRequired, challengeId, ... } when the account has 2FA on, or { token, role, twoFactorSetupRequired } (a setup-only session) when the user's group requires 2FA and they haven't turned it on.</returns>
     public async Task<SignalHouseResponse> LoginAsync(string email, string password, RequestOptions? options = null, string? deviceToken = null)
     {
         HttpClientWrapper.Require(new Dictionary<string, object?> { { "email", email }, { "password", password } });

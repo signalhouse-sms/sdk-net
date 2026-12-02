@@ -54,7 +54,107 @@ public sealed class MessagesDomain
     /// <param name="billingClass">RCS billing class: RICH or RICH_MEDIA.</param>
     /// <param name="deliveredChannel">The channel that delivered an RCS message: rcs, sms or mms.</param>
     /// <param name="isTest">true for RCS test messages only, false to leave them out.</param>
+    public Task<SignalHouseResponse> GetMessagesAsync(
+        string? id = null,
+        string? campaignId = null,
+        string? brandId = null,
+        string? subgroupId = null,
+        string? groupId = null,
+        string? phoneNumber = null,
+        string? senderPhoneNumber = null,
+        string? recipientPhoneNumber = null,
+        string? status = null,
+        string? direction = null,
+        string? messageType = null,
+        string? carrier = null,
+        string? startDate = null,
+        string? endDate = null,
+        string? sortField = null,
+        string? sortOrder = null,
+        int? page = null,
+        int? limit = null,
+        string? channel = null,
+        string? sentimentLabel = null,
+        RequestOptions? options = null,
+        string? dateBounds = null,
+        string? errorCode = null,
+        string? region = null,
+        string? regionScopes = null,
+        string? registrationId = null,
+        string? templateId = null,
+        int? templateVersion = null,
+        string? bulkId = null,
+        string? fallbackReason = null,
+        string? billingClass = null,
+        string? deliveredChannel = null,
+        bool? isTest = null)
+        => GetMessagesAsync(
+            includeTotal: false,
+            id: id,
+            campaignId: campaignId,
+            brandId: brandId,
+            subgroupId: subgroupId,
+            groupId: groupId,
+            phoneNumber: phoneNumber,
+            senderPhoneNumber: senderPhoneNumber,
+            recipientPhoneNumber: recipientPhoneNumber,
+            status: status,
+            direction: direction,
+            messageType: messageType,
+            carrier: carrier,
+            startDate: startDate,
+            endDate: endDate,
+            sortField: sortField,
+            sortOrder: sortOrder,
+            page: page,
+            limit: limit,
+            channel: channel,
+            sentimentLabel: sentimentLabel,
+            options: options,
+            dateBounds: dateBounds,
+            errorCode: errorCode,
+            region: region,
+            regionScopes: regionScopes,
+            registrationId: registrationId,
+            templateId: templateId,
+            templateVersion: templateVersion,
+            bulkId: bulkId,
+            fallbackReason: fallbackReason,
+            billingClass: billingClass,
+            deliveredChannel: deliveredChannel,
+            isTest: isTest);
+
+    /// <summary>
+    /// Get a list of messages with optional filters and pagination.
+    /// messageType accepts a single value (e.g. "SMS") or a comma-separated list (e.g. "SMS,MMS").
+    /// Allowed values: SMS, MMS, RCS, WHATSAPP, VIBER, P2P. Null defaults to all non-P2P types.
+    /// Inbound messages in the response also carry sentimentScore (-100..100, null when unscored),
+    /// sentimentLabel ("positive", "neutral" or "negative", null when sentimentScore is null) and
+    /// sentimentScoredAt. Outbound messages are never scored.
+    /// Inbound messages also carry inReplyToMessageId: the message the reply answers, absent when there is none. If that
+    /// message has a parentMessageId, it was an RCS fallback, and the parent is the RCS message you sent.
+    /// templateId through isTest are RCS filters and come last, so pass them by name.
+    /// </summary>
+    /// <param name="includeTotal">Required. When true, the response is { data, total, page, limit, totalPages, totalExact, partial, countError } instead of the array; false returns the array, as the overload without includeTotal does. total is the number of messages the filters match, counted on the analytics mirror, which can trail the list by seconds, so totalExact is false, except with id, where it is true (total 1, or 0 when no message matches); it is null with countError "FILTER_NOT_COUNTABLE" when senderPhoneNumber or recipientPhoneNumber is set, or "COUNT_UNAVAILABLE" when the count could not run, and partial is true when startDate is before 2026-01-12, the first day the count covers.</param>
+    /// <param name="sortField">Field to sort by: createdAt, segmentCount, status, or sentimentScore.</param>
+    /// <param name="channel">Optional channel filter: tenDLC, virtualLongCode, tollFree, shortCode, p2p, or rcs (single value or comma-separated list). Filters on each message's stored channel; older messages without one count as tenDLC.</param>
+    /// <param name="sentimentLabel">Optional sentiment filter: positive, neutral, or negative (single value or comma-separated list). Applied as the sentimentScore range the label threshold produces, so unscored messages match no bucket and outbound messages are excluded.</param>
+    /// <param name="dateBounds">Which contract binds startDate/endDate. "day": each bound is widened to its whole UTC day. "exact": a timestamp is bound as the instant it names and a bare date is its whole UTC day. Null: "day".</param>
+    /// <param name="errorCode">Optional Signal House error code filter for FAILED messages (single value or comma-separated list). "OUT" is the campaign opt-out, displayed as RECIPIENT_OPTED_OUT. Carrier codes are not filterable here; they live inside successOrFailureReason.</param>
+    /// <param name="region">Optional region filter: US, GB, or CA (any case of "UK"/"GB"/"GBR"/"United Kingdom" is accepted for GB), single value or comma-separated list.</param>
+    /// <param name="regionScopes">Optional JSON array of OR-ed branches, each {region, channels, brandId?, campaignId?, phoneNumber?} with channels from tenDLC, virtualLongCode, tollFree, shortCode, p2p. "[]" matches nothing.</param>
+    /// <param name="senderPhoneNumber">Filter by sender phone number. A plain value is an exact match; a value containing % is a wildcard for a partial match (e.g. "%1234" matches numbers ending in 1234). 3-15 digits are required alongside any %.</param>
+    /// <param name="recipientPhoneNumber">Filter by recipient phone number. A plain value is an exact match; a value containing % is a wildcard for a partial match (e.g. "%1234" matches numbers ending in 1234). 3-15 digits are required alongside any %.</param>
+    /// <param name="registrationId">Filter to messages attributed to these registrations. Cannot be combined with campaignId; each id must belong to the group. Single value or comma-separated list.</param>
+    /// <param name="templateId">RCS messages sent from this template.</param>
+    /// <param name="templateVersion">RCS messages sent from this template version.</param>
+    /// <param name="bulkId">The RCS messages of one send.</param>
+    /// <param name="fallbackReason">Why an RCS message ran its fallback: NOT_CAPABLE, CARRIER_NOT_LAUNCHED, TTL_EXPIRED, RCS_ERROR, PROVIDER_ERROR or SMS_ONLY.</param>
+    /// <param name="billingClass">RCS billing class: RICH or RICH_MEDIA.</param>
+    /// <param name="deliveredChannel">The channel that delivered an RCS message: rcs, sms or mms.</param>
+    /// <param name="isTest">true for RCS test messages only, false to leave them out.</param>
     public async Task<SignalHouseResponse> GetMessagesAsync(
+        bool includeTotal,
         string? id = null,
         string? campaignId = null,
         string? brandId = null,
@@ -123,6 +223,7 @@ public sealed class MessagesDomain
             { "billingClass", billingClass },
             { "deliveredChannel", deliveredChannel },
             { "isTest", isTest?.ToString().ToLowerInvariant() },
+            { "includeTotal", includeTotal ? "true" : null },
         });
 
         return await _client.RequestAsync($"/message{qs}", HttpMethod.Get, options: options);
@@ -509,7 +610,65 @@ public sealed class MessagesDomain
     /// <param name="region">Optional region filter: US, GB, or CA (any case of "UK"/"GB"/"GBR"/"United Kingdom" is accepted for GB), single value or comma-separated list.</param>
     /// <param name="regionScopes">Optional JSON array of OR-ed branches, each {region, channels, brandId?, campaignId?, phoneNumber?} with channels from tenDLC, virtualLongCode, tollFree, shortCode, p2p. "[]" matches nothing. Same hourly-analytics gate as region.</param>
     /// <param name="registrationId">Filter to traffic attributed to these registrations. A phoneNumber filter takes precedence. Single value or comma-separated list.</param>
+    public Task<SignalHouseResponse> GetDncRecordsAsync(
+        string? groupId = null,
+        string? subgroupId = null,
+        string? brandId = null,
+        string? campaignId = null,
+        string? phoneNumber = null,
+        string? carrier = null,
+        string? startDate = null,
+        string? endDate = null,
+        int? page = null,
+        int? limit = null,
+        string? sortField = null,
+        string? sortOrder = null,
+        string? channel = null,
+        RequestOptions? options = null,
+        string? dateBounds = null,
+        string? region = null,
+        string? regionScopes = null,
+        string? registrationId = null)
+        => GetDncRecordsAsync(
+            includeTotal: false,
+            groupId: groupId,
+            subgroupId: subgroupId,
+            brandId: brandId,
+            campaignId: campaignId,
+            phoneNumber: phoneNumber,
+            carrier: carrier,
+            startDate: startDate,
+            endDate: endDate,
+            page: page,
+            limit: limit,
+            sortField: sortField,
+            sortOrder: sortOrder,
+            channel: channel,
+            options: options,
+            dateBounds: dateBounds,
+            region: region,
+            regionScopes: regionScopes,
+            registrationId: registrationId);
+
+    /// <summary>
+    /// Get paginated Do Not Call records with optional filters. Each record carries senderPhoneNumber — the
+    /// first business number that received the opt-out (set once, never changed by a later STOP or a campaign
+    /// move; the same value as phoneNumber), campaignId (null on subgroup-scoped records for non-US
+    /// recipients), optOutKeyword — the
+    /// normalized keyword that revoked consent (e.g. "stop", "opt out"; a repeat opt-out records the most
+    /// recent word), null for opt-outs recorded before keyword capture shipped — and carrierFamily, the
+    /// resolved carrier family of the recipient number (Default, ATT, TMobile, Verizon, USCellular,
+    /// GoogleVoice, ClearSky, Interop, RogueMobile, Standard, IceWireless, Bell, Rogers, Telus, Videotron, SaskTel, Eastlink, Fibernetics), copied from the inbound message that triggered the
+    /// opt-out.
+    /// </summary>
+    /// <param name="includeTotal">Required. When true, the response is { data, total, page, limit, totalPages, totalExact, partial, countError } instead of the array; false returns the array, as the overload without includeTotal does. total is the number of records (counted in a separate read, so totalExact is false; keep paging while a page is full) the filters match, or null with countError "COUNT_UNAVAILABLE" when the count could not run.</param>
+    /// <param name="channel">Optional channel filter: tenDLC, virtualLongCode, tollFree, or shortCode (single value or comma-separated list). Opt-outs are A2P-only, so p2p applies no filter. A tenDLC selection also includes older opt-outs with no channel.</param>
+    /// <param name="dateBounds">Which contract binds startDate/endDate. "day": each bound is widened to its whole UTC day. "exact": a timestamp is bound as the instant it names and a bare date is its whole UTC day. Null: "day".</param>
+    /// <param name="region">Optional region filter: US, GB, or CA (any case of "UK"/"GB"/"GBR"/"United Kingdom" is accepted for GB), single value or comma-separated list.</param>
+    /// <param name="regionScopes">Optional JSON array of OR-ed branches, each {region, channels, brandId?, campaignId?, phoneNumber?} with channels from tenDLC, virtualLongCode, tollFree, shortCode, p2p. "[]" matches nothing. Same hourly-analytics gate as region.</param>
+    /// <param name="registrationId">Filter to traffic attributed to these registrations. A phoneNumber filter takes precedence. Single value or comma-separated list.</param>
     public async Task<SignalHouseResponse> GetDncRecordsAsync(
+        bool includeTotal,
         string? groupId = null,
         string? subgroupId = null,
         string? brandId = null,
@@ -548,6 +707,7 @@ public sealed class MessagesDomain
             { "region", region },
             { "regionScopes", regionScopes },
             { "dateBounds", dateBounds },
+            { "includeTotal", includeTotal ? "true" : null },
         });
 
         return await _client.RequestAsync($"/message/dnc{qs}", HttpMethod.Get, options: options);

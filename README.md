@@ -2,7 +2,7 @@
 
 Official .NET SDK for the [SignalHouse](https://signalhouse.io) SMS/MMS messaging platform.
 
-Full API reference and guides: https://app2.signalhouse.io/docs
+Full API reference and guides: https://docs.signalhouse.io
 
 - Targets **.NET 8**
 - Zero external dependencies (`System.Net.Http` + `System.Text.Json` only)
@@ -165,7 +165,7 @@ Non-2xx responses carry `Details` when the API returns one. Connector tokens get
 | `Subgroups`     | `SubgroupsDomain`      | 4       |
 | `Subscriptions` | `SubscriptionsDomain`  | 3 + 5 admin |
 | `Templates`     | `TemplatesDomain`      | 10      |
-| `Users`         | `UsersDomain`          | 7 + 2 admin |
+| `Users`         | `UsersDomain`          | 8 + 4 admin |
 | `Verify`        | `VerifyDomain`         | 3       |
 | `Webhooks`      | `WebhooksDomain`       | 4       |
 
