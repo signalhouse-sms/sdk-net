@@ -487,7 +487,8 @@ public sealed class MessagesDomain
     /// <summary>
     /// Get a paginated breakdown of failed messages grouped by error code. Each row contains
     /// per-channel (sms/mms/p2p) error counts plus an enriched description.
-    /// Limit is capped server-side at 50 per page.
+    /// Limit is capped server-side at 50 per page. The response's page and limit are always
+    /// JSON numbers (the validated values, defaults 1 and 50).
     /// </summary>
     /// <param name="channel">Optional channel filter and ranking: "both" (default, every code) or tenDLC/virtualLongCode/tollFree/shortCode/p2p (single value or comma-separated list). When one channel is selected, totalErrors reflects only that channel.</param>
     /// <param name="carrierFamily">Optional filter by the recipient's resolved carrier family (Default, ATT, TMobile, Verizon, USCellular, GoogleVoice, ClearSky, Interop, RogueMobile, P2P, Standard, IceWireless, Bell, Rogers, Telus, Videotron, SaskTel, Eastlink, Fibernetics); single value or comma-separated list.</param>
@@ -761,6 +762,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from, or a READY alphanumeric sender ID (e.g. "ACME"; UK recipients and SMS only). Every message from an alphanumeric sender gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments.</param>
     /// <param name="recipientPhoneNumbers">A single 10+ digit phone number or a list. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
@@ -797,6 +799,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from, or a READY alphanumeric sender ID (e.g. "ACME"; UK recipients and SMS only). Every message from an alphanumeric sender gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments.</param>
     /// <param name="recipientPhoneNumbers">A single 10+ digit phone number or a list. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
@@ -964,6 +967,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from.</param>
     /// <param name="recipientPhoneNumbers">List of 10+ digit recipient phone numbers. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
@@ -1009,6 +1013,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from.</param>
     /// <param name="recipientPhoneNumbers">List of 10+ digit recipient phone numbers. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
@@ -1068,6 +1073,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <returns>
     /// The standardized response. The payload reports the send outcome via requestedRecipientCount,
@@ -1104,6 +1110,7 @@ public sealed class MessagesDomain
     /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
     /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
     /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     /// </remarks>
     /// <returns>
     /// The standardized response. The payload reports the send outcome via requestedRecipientCount,

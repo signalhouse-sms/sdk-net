@@ -18,6 +18,7 @@ namespace SignalHouse.SDK.Domains;
 ///   <item><c>client.Voice.Tokens</c> — mint ephemeral SIP credentials for the browser voice SDK.</item>
 ///   <item><c>client.Voice.PushCredentials</c> — mobile push: the Apple/Firebase credentials that wake your app for calls.</item>
 ///   <item><c>client.Voice.PushDevices</c> — mobile push: register a device (called by the app with its voice token).</item>
+///   <item><c>client.Voice.Webhooks</c> — webhook endpoints for call, recording and conference events.</item>
 /// </list>
 /// </summary>
 public sealed class VoiceDomain
@@ -58,6 +59,9 @@ public sealed class VoiceDomain
     /// <summary>Mobile push devices: register a device with the user's voice token so incoming calls wake it.</summary>
     public PushDevicesDomain PushDevices { get; }
 
+    /// <summary>Voice webhooks: the endpoints the Voice service sends call, recording and conference events to.</summary>
+    public VoiceWebhooksDomain Webhooks { get; }
+
     internal VoiceDomain(HttpClientWrapper client)
     {
         SipTrunks = new SipTrunksDomain(client);
@@ -72,5 +76,6 @@ public sealed class VoiceDomain
         Tokens = new TokensDomain(client);
         PushCredentials = new PushCredentialsDomain(client);
         PushDevices = new PushDevicesDomain(client);
+        Webhooks = new VoiceWebhooksDomain(client);
     }
 }
