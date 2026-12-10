@@ -51,6 +51,23 @@ public sealed class ListSearchTests
             handler.Urls);
     }
 
+    [Fact]
+    public async Task Campaign_and_number_lists_send_includeTotal_lowercase()
+    {
+        var (client, handler) = CreateClient();
+
+        await client.Campaigns.GetCampaignsAsync(groupId: "G0000001", page: 1, limit: 25, includeTotal: true);
+        await client.Numbers.GetPhoneNumbersAsync(groupId: "G0000001", page: 1, limit: 25, includeTotal: true);
+
+        Assert.Equal(
+            new[]
+            {
+                $"{BaseUrl}/campaign?groupId=G0000001&page=1&limit=25&includeTotal=true",
+                $"{BaseUrl}/number?groupId=G0000001&page=1&limit=25&includeTotal=true",
+            },
+            handler.Urls);
+    }
+
     private static (SignalHouseClient Client, CaptureHandler Handler) CreateClient()
     {
         var handler = new CaptureHandler();

@@ -159,6 +159,7 @@ Non-2xx responses carry `Details` when the API returns one. Connector tokens get
 | `Campaigns`     | `CampaignsDomain`      | 4 + 2 admin |
 | `Compliance`    | `ComplianceDomain`     | 5       |
 | `Groups`        | `GroupsDomain`         | 2 + 3 admin |
+| `Insights`      | `InsightsDomain`       | 3       |
 | `Landings`      | `LandingsDomain`       | 6       |
 | `Messages`      | `MessagesDomain`       | 5       |
 | `Notifications` | `NotificationsDomain`  | 3       |

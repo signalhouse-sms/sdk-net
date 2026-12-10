@@ -146,6 +146,46 @@ public sealed class ComplianceTests
     }
 
     [Fact]
+    public async Task GetMeasuresAsync_and_GetMeasureSeriesAsync_send_only_the_given_params()
+    {
+        var (client, handler) = CreateClient();
+
+        await client.Compliance.GetMeasuresAsync(scope: "campaign", id: "C3PW9NE", days: "30", children: "number");
+        await client.Compliance.GetMeasuresAsync();
+        await client.Compliance.GetMeasureSeriesAsync(scope: "number", id: "15125550100", days: "14");
+
+        Assert.Equal(3, handler.Requests.Count);
+        Assert.All(handler.Requests, request => Assert.Equal("GET", request.Method));
+        Assert.Equal($"{BaseUrl}/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number", handler.Requests[0].Url);
+        Assert.Equal($"{BaseUrl}/compliance/measures", handler.Requests[1].Url);
+        Assert.Equal($"{BaseUrl}/compliance/measures/series?scope=number&id=15125550100&days=14", handler.Requests[2].Url);
+    }
+
+    [Fact]
+    public async Task GetStatusesAsync_joins_the_ids()
+    {
+        var (client, handler) = CreateClient();
+
+        await client.Compliance.GetStatusesAsync("number", ["15125550100", "15125550101"]);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("GET", request.Method);
+        Assert.Equal($"{BaseUrl}/compliance/statuses?level=number&ids=15125550100%2C15125550101", request.Url);
+    }
+
+    [Fact]
+    public async Task GetFlaggedMessagesAsync_forwards_the_range_reason_and_page()
+    {
+        var (client, handler) = CreateClient();
+
+        await client.Compliance.GetFlaggedMessagesAsync(days: "7", category: "Phishing", page: 2, limit: 25);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("GET", request.Method);
+        Assert.Equal($"{BaseUrl}/compliance/flagged?days=7&category=Phishing&page=2&limit=25", request.Url);
+    }
+
+    [Fact]
     public async Task Required_arguments_throw_before_any_request()
     {
         var (client, handler) = CreateClient();
@@ -154,6 +194,8 @@ public sealed class ComplianceTests
         Assert.Equal("requirementId", (await Assert.ThrowsAsync<ValidationException>(() => client.Compliance.AnswerRequirementAsync("CASE-1", null!))).ParameterName);
         Assert.Equal("file", (await Assert.ThrowsAsync<ValidationException>(() => client.Compliance.UploadFileAsync("CASE-1", null!))).ParameterName);
         Assert.Equal("fileId", (await Assert.ThrowsAsync<ValidationException>(() => client.Compliance.GetFileAsync(null!))).ParameterName);
+        Assert.Equal("level", (await Assert.ThrowsAsync<ValidationException>(() => client.Compliance.GetStatusesAsync(null!, ["1"]))).ParameterName);
+        Assert.Equal("ids", (await Assert.ThrowsAsync<ValidationException>(() => client.Compliance.GetStatusesAsync("number", null!))).ParameterName);
         Assert.Empty(handler.Requests);
     }
 

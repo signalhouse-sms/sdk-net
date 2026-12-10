@@ -356,8 +356,11 @@ CAMPAIGNS  (client.Campaigns)
   GetCampaignsAsync(string? id, string? brandId, string? subgroupId,
       string? groupId, int? page, int? limit, string? status,
       string? registrationType, RequestOptions? options,
-      IEnumerable<string>? search)
+      IEnumerable<string>? search, bool? includeTotal)
     List campaigns with filters.
+    includeTotal (after options, so pass it by name): with groupId, page and
+    limit, true returns { data, total, page, limit, totalPages } instead of
+    the array.
     search (after options, so pass it by name): search terms, each sent as its
     own search key; every term must match. At most 5 terms, each 3 to 100
     characters. Free text matches campaignId (also brandId on a staff read of
@@ -407,7 +410,7 @@ COMPLIANCE  (client.Compliance)
     defaults to your active group. status: OPEN, LIFT_REQUESTED or CLOSED;
     stage: new, customer, ready, lift_requested or closed; objectType:
     CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP. suspended: true for cases
-    with an open suspension or hold, false for the rest. from and to (ISO 8601)
+    with an open suspension, false for the rest. from and to (ISO 8601)
     bound the open time. sort: createdAt (default), fixBy or severity.
     limit: 1-200. Returns { data, total, page, limit, totalPages,
     counts: { open, waitingOnYou } }; waitingOnYou is the open cases with
@@ -439,6 +442,39 @@ COMPLIANCE  (client.Compliance)
     GET /compliance/files/:fileId. Returns SignalHouseFileResponse with the
     exact byte[] in Data on success. Failure has Data null and the normal
     Error and Status fields. Existing JSON methods retain SignalHouseResponse.
+    Roles: api, admin, developer, billing, user.
+
+  GetMeasuresAsync(string? groupId, string? scope, string? id, string? days,
+      string? children, RequestOptions? options)
+    GET /compliance/measures. One entity's measures against Signal House's
+    lines for today, 7, 30 or 90 days: messaging and voice counts and judged
+    measures, the 7-day health, the standing (good, over, suspended or idle)
+    and, for your group, openItems. scope: group (default), subgroup, brand,
+    campaign or number; id is required unless scope is group. children adds a
+    breakdown by subgroup, brand, campaign or number.
+    Roles: api, admin, developer, billing, user.
+
+  GetMeasureSeriesAsync(string? groupId, string? scope, string? id,
+      string? days, RequestOptions? options)
+    GET /compliance/measures/series. Daily message counts for the entity and
+    your group over 14, 30 (default) or 90 days, the lines, and the entity's
+    suspensions in the range. Returns { scope, id, days, points, lines,
+    suspensions }. Roles: api, admin, developer, billing, user.
+
+  GetStatusesAsync(string level, List<string> ids, string? groupId,
+      string? days, RequestOptions? options)
+    GET /compliance/statuses. The standing of up to 100 subgroups, brands,
+    campaigns or numbers in one request, keyed by id. level: subgroup, brand,
+    campaign or number. ids is sent as one comma-separated value. Numbers also
+    return calls: { places, blocked, labels }. Returns { days, statuses }.
+    Roles: api, admin, developer, billing, user.
+
+  GetFlaggedMessagesAsync(string? groupId, string? days, string? category,
+      int? page, int? limit, RequestOptions? options)
+    GET /compliance/flagged. The messages the content check stopped before
+    sending, newest first, with the count per reason. The recipient shows only
+    its last 4 digits. limit: 1-100. Returns { data, total, page, limit,
+    totalPages, categories, counts }.
     Roles: api, admin, developer, billing, user.
 
 
@@ -632,9 +668,12 @@ NUMBERS  (client.Numbers)
       string? brandId, string? subgroupId, string? groupId,
       int? page, int? limit, RequestOptions? options,
       string? registrationId, bool? currentTollFreeCarrier,
-      bool? released, IEnumerable<string>? search)
+      bool? released, IEnumerable<string>? search, bool? includeTotal)
     List your phone numbers with filters.
     registrationId: filter to numbers provisioned under this registration.
+    includeTotal (after options, so pass it by name): with groupId, page and
+    limit, true returns { data, total, page, limit, totalPages } instead of
+    the array.
     currentTollFreeCarrier (after options, so pass it by name): with groupId
     or subgroupId, true returns only toll-free numbers that a new toll-free
     campaign in that group can use (those on the group's current toll-free

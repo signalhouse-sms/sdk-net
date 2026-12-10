@@ -27,6 +27,9 @@ public class SignalHouseClient
     /// <summary>Group management.</summary>
     public GroupsDomain Groups { get; }
 
+    /// <summary>AI Insights reads: reports, what replies were about, and the AI read of one message.</summary>
+    public InsightsDomain Insights { get; }
+
     /// <summary>Landing page management.</summary>
     public LandingsDomain Landings { get; }
 
@@ -110,6 +113,7 @@ public class SignalHouseClient
         Campaigns = new CampaignsDomain(client, enableAdmin);
         Compliance = new ComplianceDomain(client);
         Groups = new GroupsDomain(client, enableAdmin);
+        Insights = new InsightsDomain(client);
         Landings = new LandingsDomain(client);
         Messages = new MessagesDomain(client);
         Notifications = new NotificationsDomain(client);

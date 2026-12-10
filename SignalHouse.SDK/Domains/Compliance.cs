@@ -28,7 +28,7 @@ public sealed class ComplianceDomain
     /// <param name="objectType">CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP.</param>
     /// <param name="objectId">The object's ID.</param>
     /// <param name="subgroupId">Only cases in this subgroup.</param>
-    /// <param name="suspended">true for cases with an open suspension or hold, false for the rest.</param>
+    /// <param name="suspended">true for cases with an open suspension, false for the rest.</param>
     /// <param name="from">Opened on or after this ISO 8601 time.</param>
     /// <param name="to">Opened on or before this ISO 8601 time.</param>
     /// <param name="sort">createdAt (the default), fixBy or severity.</param>
@@ -179,5 +179,127 @@ public sealed class ComplianceDomain
 
         var safeFileId = Uri.EscapeDataString(fileId);
         return await _client.FileRequestAsync($"/compliance/files/{safeFileId}", options);
+    }
+
+    /// <summary>
+    /// Get one entity's compliance measures for a range: counts, the period before, each measure against Signal
+    /// House's lines, the 7-day health, the standing and, for your group, the open items. Null arguments are left out
+    /// of the query. Roles: api, admin, developer, billing, user.
+    /// </summary>
+    /// <param name="groupId">A group you can view; null uses your active group.</param>
+    /// <param name="scope">group (the default), subgroup, brand, campaign or number.</param>
+    /// <param name="id">The subgroup, brand, campaign or number; required unless scope is group.</param>
+    /// <param name="days">today, 7 (the default), 30 or 90; each counts today.</param>
+    /// <param name="children">Also break the entity down by subgroup, brand, campaign or number.</param>
+    /// <param name="options">Additional request options.</param>
+    /// <returns>{ scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children? }.</returns>
+    public async Task<SignalHouseResponse> GetMeasuresAsync(
+        string? groupId = null,
+        string? scope = null,
+        string? id = null,
+        string? days = null,
+        string? children = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "scope", scope },
+            { "id", id },
+            { "days", days },
+            { "children", children },
+        });
+        return await _client.RequestAsync($"/compliance/measures{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
+    /// Get daily message counts for one entity and its group, for a trend chart, with the entity's suspensions in the
+    /// range. Null arguments are left out of the query. Roles: api, admin, developer, billing, user.
+    /// </summary>
+    /// <param name="groupId">A group you can view; null uses your active group.</param>
+    /// <param name="scope">group (the default), subgroup, brand, campaign or number.</param>
+    /// <param name="id">The subgroup, brand, campaign or number; required unless scope is group.</param>
+    /// <param name="days">14, 30 (the default) or 90.</param>
+    /// <param name="options">Additional request options.</param>
+    /// <returns>{ scope, id, days, points, lines, suspensions }.</returns>
+    public async Task<SignalHouseResponse> GetMeasureSeriesAsync(
+        string? groupId = null,
+        string? scope = null,
+        string? id = null,
+        string? days = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "scope", scope },
+            { "id", id },
+            { "days", days },
+        });
+        return await _client.RequestAsync($"/compliance/measures/series{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
+    /// Get the compliance standing of each item on one page of a list, from one request. Numbers also return
+    /// calls: { places, blocked, labels }. Roles: api, admin, developer, billing, user.
+    /// </summary>
+    /// <param name="level">subgroup, brand, campaign or number.</param>
+    /// <param name="ids">Up to 100 ids of that level, sent as one comma-separated value.</param>
+    /// <param name="groupId">A group you can view; null uses your active group.</param>
+    /// <param name="days">today, 7 (the default), 30 or 90.</param>
+    /// <param name="options">Additional request options.</param>
+    /// <returns>{ days, statuses }, keyed by id.</returns>
+    /// <exception cref="ValidationException">level or ids is null.</exception>
+    public async Task<SignalHouseResponse> GetStatusesAsync(
+        string level,
+        List<string> ids,
+        string? groupId = null,
+        string? days = null,
+        RequestOptions? options = null)
+    {
+        HttpClientWrapper.Require(new Dictionary<string, object?>
+        {
+            { "level", level },
+            { "ids", ids },
+        });
+
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "level", level },
+            { "ids", string.Join(",", ids) },
+            { "days", days },
+        });
+        return await _client.RequestAsync($"/compliance/statuses{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
+    /// Get the messages Signal House's content check stopped before sending, newest first. The recipient shows only
+    /// its last 4 digits. Null arguments are left out of the query. Roles: api, admin, developer, billing, user.
+    /// </summary>
+    /// <param name="groupId">A group you can view; null uses your active group.</param>
+    /// <param name="days">today, 7 (the default), 30 or 90.</param>
+    /// <param name="category">Only this reason, for example Phishing.</param>
+    /// <param name="page">Page number, from 1.</param>
+    /// <param name="limit">Messages per page, 1-100.</param>
+    /// <param name="options">Additional request options.</param>
+    /// <returns>{ data, total, page, limit, totalPages, categories, counts }.</returns>
+    public async Task<SignalHouseResponse> GetFlaggedMessagesAsync(
+        string? groupId = null,
+        string? days = null,
+        string? category = null,
+        int? page = null,
+        int? limit = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "days", days },
+            { "category", category },
+            { "page", page?.ToString() },
+            { "limit", limit?.ToString() },
+        });
+        return await _client.RequestAsync($"/compliance/flagged{qs}", HttpMethod.Get, options: options);
     }
 }
