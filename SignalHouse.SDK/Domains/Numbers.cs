@@ -234,6 +234,8 @@ public sealed class NumbersDomain
     /// Toll-Free numbers are ordered by quantity (not picked individually) and provisioned
     /// asynchronously; per-number completion is delivered via webhook/polling, not in this
     /// response. Poll the returned orderId with <see cref="GetTollFreeOrderStatusAsync"/>.
+    /// A 503 TOLL_FREE_ORDER_INCOMPLETE means only some of the order was queued (details: orderId, queued, quantity).
+    /// Retry it with the same Idempotency-Key and the same body, never a new key: a new key orders every number again.
     /// </remarks>
     /// <param name="quantity">The number of Toll-Free numbers to purchase (1-10).</param>
     /// <param name="subgroupId">The subgroup the purchased numbers are assigned to.</param>
