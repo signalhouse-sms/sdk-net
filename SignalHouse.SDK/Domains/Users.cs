@@ -181,6 +181,10 @@ public sealed class UsersDomain
     /// Update an existing user's information.
     /// For a customer API key, "allowedIps" / "allowedCountries" / "allowedDestinationCountries" replace its restrictions (an empty list removes one);
     /// this needs an interactive admin or developer session, so an API key cannot change its own.
+    /// Setting "status" to "inactive" on an API key revokes it permanently: a revoked key cannot be reactivated.
+    /// A developer may only revoke a customer API key in the developer's active group or change its restrictions, from an interactive
+    /// session (not a connector token); a developer cannot reactivate a key, change any other field, or update a
+    /// human user.
     /// </summary>
     public async Task<SignalHouseResponse> UpdateUserAsync(
         string id,

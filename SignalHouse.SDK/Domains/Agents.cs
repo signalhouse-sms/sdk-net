@@ -655,15 +655,20 @@ public sealed class AgentsDomain
     /// Pause an agent on one conversation (its number + one contact). The agent stops answering
     /// that contact on that number until the conversation is resumed; there is no timer. The
     /// conversation's pending replies are rejected. Pausing a paused conversation keeps the
-    /// original pause. <paramref name="pauseData"/> keys: <c>reason</c> ("human_reply" or
-    /// "manual", the default). Returns the pause.
+    /// original pause, unless the number's previous owner left it: that pause is replaced.
+    /// <paramref name="pauseData"/> keys: <c>reason</c> ("human_reply" or
+    /// "manual", the default) and <c>expectedSubgroupId</c> (the subgroup you believe the number's
+    /// agent belongs to; if the number belongs to another subgroup, the call returns 409 and
+    /// changes nothing). Leaving <c>expectedSubgroupId</c> out pauses with no owner check, so do
+    /// not drop it when an owner lookup came back empty; null is sent, and the API refuses it.
+    /// Returns the pause.
     /// Allowed roles: api, admin, developer, billing, user.
     /// <c>PUT /agent/pauses/:channel/:endpointValue/:contactIdentifier</c>.
     /// </summary>
     /// <param name="channel">The channel; must be "sms".</param>
     /// <param name="endpointValue">The agent's number: 10 to 15 digits, country code included, no "+".</param>
     /// <param name="contactIdentifier">The contact's number: 10 to 15 digits, country code included, no "+".</param>
-    /// <param name="pauseData">The optional pause reason; an empty object is sent when null.</param>
+    /// <param name="pauseData">The optional pause reason and expected subgroup; an empty object is sent when null.</param>
     /// <param name="options">Additional options for the request.</param>
     public async Task<SignalHouseResponse> PauseAgentConversationAsync(
         string channel,
@@ -695,11 +700,13 @@ public sealed class AgentsDomain
     /// <param name="endpointValue">The agent's number: 10 to 15 digits, country code included, no "+".</param>
     /// <param name="contactIdentifier">The contact's number: 10 to 15 digits, country code included, no "+".</param>
     /// <param name="options">Additional options for the request.</param>
+    /// <param name="expectedSubgroupId">The subgroup you believe owns the pause. If the pause or the number belongs to another subgroup, the call returns 409 and changes nothing. null resumes with no owner check, so do not pass the result of an owner lookup that came back empty.</param>
     public async Task<SignalHouseResponse> ResumeAgentConversationAsync(
         string channel,
         string endpointValue,
         string contactIdentifier,
-        RequestOptions? options = null)
+        RequestOptions? options = null,
+        string? expectedSubgroupId = null)
     {
         HttpClientWrapper.Require(new Dictionary<string, object?>
         {
@@ -711,8 +718,21 @@ public sealed class AgentsDomain
         var safeChannel = Uri.EscapeDataString(channel);
         var safeEndpointValue = Uri.EscapeDataString(endpointValue);
         var safeContactIdentifier = Uri.EscapeDataString(contactIdentifier);
-        return await _client.RequestAsync($"/agent/pauses/{safeChannel}/{safeEndpointValue}/{safeContactIdentifier}", HttpMethod.Delete, options: options);
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?> { { "expectedSubgroupId", expectedSubgroupId } });
+        return await _client.RequestAsync($"/agent/pauses/{safeChannel}/{safeEndpointValue}/{safeContactIdentifier}{qs}", HttpMethod.Delete, options: options);
     }
+
+    /// <summary>Resume an agent on a paused conversation. The original signature, kept for already compiled callers.</summary>
+    /// <param name="channel">The channel; must be "sms".</param>
+    /// <param name="endpointValue">The agent's number: 10 to 15 digits, country code included, no "+".</param>
+    /// <param name="contactIdentifier">The contact's number: 10 to 15 digits, country code included, no "+".</param>
+    /// <param name="options">Additional options for the request.</param>
+    public Task<SignalHouseResponse> ResumeAgentConversationAsync(
+        string channel,
+        string endpointValue,
+        string contactIdentifier,
+        RequestOptions? options) =>
+        ResumeAgentConversationAsync(channel, endpointValue, contactIdentifier, options, expectedSubgroupId: null);
 
     /// <summary>
     /// List held agent replies (the Pending Replies queue) in a group, newest first. Each draft
