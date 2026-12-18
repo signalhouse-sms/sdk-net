@@ -68,10 +68,29 @@ public sealed class ListSearchTests
             handler.Urls);
     }
 
-    private static (SignalHouseClient Client, CaptureHandler Handler) CreateClient()
+    [Fact]
+    public async Task List_reads_send_the_sort_status_and_total()
+    {
+        var (client, handler) = CreateClient(enableAdmin: true);
+
+        await client.Subgroups.GetSubgroupsAsync(groupId: "G1", page: 1, limit: 25, sortBy: "createdAt", sortOrder: "desc", includeTotal: true);
+        await client.Campaigns.GetCampaignsAsync(groupId: "G1", sortBy: "status", sortOrder: "asc");
+        await client.Numbers.GetPhoneNumbersAsync(groupId: "G1", status: "READY", sortBy: "createdAt", sortOrder: "desc");
+
+        Assert.Equal(
+            new[]
+            {
+                $"{BaseUrl}/subgroup?groupId=G1&page=1&limit=25&sortBy=createdAt&sortOrder=desc&includeTotal=true",
+                $"{BaseUrl}/campaign?groupId=G1&sortBy=status&sortOrder=asc",
+                $"{BaseUrl}/number?groupId=G1&status=READY&sortBy=createdAt&sortOrder=desc",
+            },
+            handler.Urls);
+    }
+
+    private static (SignalHouseClient Client, CaptureHandler Handler) CreateClient(bool enableAdmin = false)
     {
         var handler = new CaptureHandler();
-        return (new SignalHouseClient("default-key", BaseUrl, httpClient: new HttpClient(handler)), handler);
+        return (new SignalHouseClient("default-key", BaseUrl, enableAdmin: enableAdmin, httpClient: new HttpClient(handler)), handler);
     }
 
     private sealed class CaptureHandler : HttpMessageHandler

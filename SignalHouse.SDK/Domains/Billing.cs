@@ -56,6 +56,41 @@ public sealed class BillingDomain
     }
 
     /// <summary>
+    /// Get one group's transactions created before a timestamp (exclusive), newest first. Pass the last row's createdAt as before for the next page; a page can exceed limit when rows tie on its last timestamp. Start with a far-future value such as 9999-12-31T23:59:59.999Z.
+    /// </summary>
+    public async Task<SignalHouseResponse> GetTransactionHistoryBeforeAsync(
+        string groupId,
+        string before,
+        string? subgroupId = null,
+        string? brandId = null,
+        string? campaignId = null,
+        string? entryType = null,
+        string? transactionType = null,
+        string? category = null,
+        string? startDate = null,
+        string? endDate = null,
+        int? limit = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "before", before },
+            { "subgroupId", subgroupId },
+            { "brandId", brandId },
+            { "campaignId", campaignId },
+            { "entryType", entryType },
+            { "transactionType", transactionType },
+            { "category", category },
+            { "startDate", startDate },
+            { "endDate", endDate },
+            { "limit", limit?.ToString() },
+        });
+
+        return await _client.RequestAsync($"/billing/wallet/transactionHistory{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
     /// Get payment history (wallet recharge transactions) with server-side pagination.
     /// </summary>
     /// <param name="groupId">The group ID.</param>

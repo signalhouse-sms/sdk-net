@@ -159,6 +159,8 @@ public sealed class CampaignsDomain
     /// <param name="registrationType">Optional registration-type filter ("TEN_DLC", "TOLL_FREE", or "SHORT_CODE").</param>
     /// <param name="search">Search terms, each sent as its own search key; every term must match (at most 5, each term 3 to 100 characters). Free text matches campaignId (also brandId on a staff read of all campaigns); field:term searches one field: campaignId or brandId.</param>
     /// <param name="includeTotal">With groupId, page and limit: when true, return { data, total, page, limit, totalPages } instead of the array.</param>
+    /// <param name="sortBy">With groupId, or on a staff read of all campaigns: createdAt, campaignId, brandId, groupId, subgroupId, usecase or status. Null keeps a group's list in campaignId order.</param>
+    /// <param name="sortOrder">Direction of sortBy: asc or desc (the API default).</param>
     public async Task<SignalHouseResponse> GetCampaignsAsync(
         string? id = null,
         string? brandId = null,
@@ -170,7 +172,9 @@ public sealed class CampaignsDomain
         string? registrationType = null,
         RequestOptions? options = null,
         IEnumerable<string>? search = null,
-        bool? includeTotal = null)
+        bool? includeTotal = null,
+        string? sortBy = null,
+        string? sortOrder = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
         {
@@ -183,6 +187,8 @@ public sealed class CampaignsDomain
             { "status", status },
             { "registrationType", registrationType },
             { "includeTotal", includeTotal?.ToString().ToLowerInvariant() },
+            { "sortBy", sortBy },
+            { "sortOrder", sortOrder },
         }, new Dictionary<string, IEnumerable<string>?> { { "search", search } });
 
         return await _client.RequestAsync($"/campaign{qs}", HttpMethod.Get, options: options);

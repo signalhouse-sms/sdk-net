@@ -18,13 +18,19 @@ public sealed class SubgroupsDomain
     /// Get a list of subgroups with optional filters.
     /// </summary>
     /// <param name="search">Search terms, each sent as its own search key; every term must match (at most 5, each term 3 to 100 characters). A term is free text, or field:term to search one field: subgroupId, subgroupName or subgroupCompanyName.</param>
+    /// <param name="sortBy">With groupId: subgroupId, subgroupName, createdAt or status. Null keeps subgroupId order.</param>
+    /// <param name="sortOrder">Direction of sortBy: asc or desc (the API default).</param>
+    /// <param name="includeTotal">With groupId, page and limit: when true, return { data, total, page, limit, totalPages } instead of the array.</param>
     public async Task<SignalHouseResponse> GetSubgroupsAsync(
         string? id = null,
         string? groupId = null,
         int? page = null,
         int? limit = null,
         RequestOptions? options = null,
-        IEnumerable<string>? search = null)
+        IEnumerable<string>? search = null,
+        string? sortBy = null,
+        string? sortOrder = null,
+        bool? includeTotal = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
         {
@@ -32,6 +38,9 @@ public sealed class SubgroupsDomain
             { "groupId", groupId },
             { "page", page?.ToString() },
             { "limit", limit?.ToString() },
+            { "sortBy", sortBy },
+            { "sortOrder", sortOrder },
+            { "includeTotal", includeTotal?.ToString().ToLowerInvariant() },
         }, new Dictionary<string, IEnumerable<string>?> { { "search", search } });
 
         return await _client.RequestAsync($"/subgroup{qs}", HttpMethod.Get, options: options);

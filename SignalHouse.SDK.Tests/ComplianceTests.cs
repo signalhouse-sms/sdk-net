@@ -153,12 +153,14 @@ public sealed class ComplianceTests
         await client.Compliance.GetMeasuresAsync(scope: "campaign", id: "C3PW9NE", days: "30", children: "number");
         await client.Compliance.GetMeasuresAsync();
         await client.Compliance.GetMeasureSeriesAsync(scope: "number", id: "15125550100", days: "14");
+        await client.Compliance.GetMeasuresAsync(children: "number", childrenSortBy: "optOutRate", childrenSortOrder: "asc", includeCallingTables: true);
 
-        Assert.Equal(3, handler.Requests.Count);
+        Assert.Equal(4, handler.Requests.Count);
         Assert.All(handler.Requests, request => Assert.Equal("GET", request.Method));
         Assert.Equal($"{BaseUrl}/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number", handler.Requests[0].Url);
         Assert.Equal($"{BaseUrl}/compliance/measures", handler.Requests[1].Url);
         Assert.Equal($"{BaseUrl}/compliance/measures/series?scope=number&id=15125550100&days=14", handler.Requests[2].Url);
+        Assert.Equal($"{BaseUrl}/compliance/measures?children=number&childrenSortBy=optOutRate&childrenSortOrder=asc&includeCallingTables=true", handler.Requests[3].Url);
     }
 
     [Fact]

@@ -192,14 +192,20 @@ public sealed class ComplianceDomain
     /// <param name="days">today, 7 (the default), 30 or 90; each counts today.</param>
     /// <param name="children">Also break the entity down by subgroup, brand, campaign or number.</param>
     /// <param name="options">Additional request options.</param>
-    /// <returns>{ scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children? }.</returns>
+    /// <param name="childrenSortBy">With children: name, standing, outbound, spamReportedNumbers, optOutRate, carrierFilteringRate, flaggedRate or optOutSends.</param>
+    /// <param name="childrenSortOrder">Direction of childrenSortBy: asc or desc (the API default).</param>
+    /// <param name="includeCallingTables">When true, also return calling: the numbers that placed calls, riskiest first, and the same calls per subgroup.</param>
+    /// <returns>{ scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children?, calling? }.</returns>
     public async Task<SignalHouseResponse> GetMeasuresAsync(
         string? groupId = null,
         string? scope = null,
         string? id = null,
         string? days = null,
         string? children = null,
-        RequestOptions? options = null)
+        RequestOptions? options = null,
+        string? childrenSortBy = null,
+        string? childrenSortOrder = null,
+        bool? includeCallingTables = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
         {
@@ -208,6 +214,9 @@ public sealed class ComplianceDomain
             { "id", id },
             { "days", days },
             { "children", children },
+            { "childrenSortBy", childrenSortBy },
+            { "childrenSortOrder", childrenSortOrder },
+            { "includeCallingTables", includeCallingTables?.ToString().ToLowerInvariant() },
         });
         return await _client.RequestAsync($"/compliance/measures{qs}", HttpMethod.Get, options: options);
     }

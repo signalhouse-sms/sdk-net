@@ -111,6 +111,9 @@ public sealed class NumbersDomain
     /// <param name="released">With subgroupId or groupId: when true, return only its released numbers (status RELEASED) instead of its active ones.</param>
     /// <param name="search">Search terms, each sent as its own search key; every term must match (at most 5, each term 3 to 100 characters). A term is free text, or field:term to search one field: phoneNumber or friendlyName. A phone-like term matches the number's digits.</param>
     /// <param name="includeTotal">With groupId, page and limit: when true, return { data, total, page, limit, totalPages } instead of the array.</param>
+    /// <param name="status">With groupId: only numbers in this status: PENDING, IN_PROGRESS, READY, DEACTIVATED, PENDING_RELEASE or RELEASED. RELEASED needs released true, and released true takes no other status.</param>
+    /// <param name="sortBy">With groupId: phoneNumber, createdAt, status or campaignId. Null keeps phoneNumber order.</param>
+    /// <param name="sortOrder">Direction of sortBy: asc or desc (the API default).</param>
     public async Task<SignalHouseResponse> GetPhoneNumbersAsync(
         string? phoneNumber = null,
         string? campaignId = null,
@@ -124,7 +127,10 @@ public sealed class NumbersDomain
         bool? currentTollFreeCarrier = null,
         bool? released = null,
         IEnumerable<string>? search = null,
-        bool? includeTotal = null)
+        bool? includeTotal = null,
+        string? status = null,
+        string? sortBy = null,
+        string? sortOrder = null)
     {
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
         {
@@ -140,6 +146,9 @@ public sealed class NumbersDomain
             { "currentTollFreeCarrier", currentTollFreeCarrier?.ToString().ToLowerInvariant() },
             { "released", released?.ToString().ToLowerInvariant() },
             { "includeTotal", includeTotal?.ToString().ToLowerInvariant() },
+            { "status", status },
+            { "sortBy", sortBy },
+            { "sortOrder", sortOrder },
         }, new Dictionary<string, IEnumerable<string>?> { { "search", search } });
 
         return await _client.RequestAsync($"/number{qs}", HttpMethod.Get, options: options);
