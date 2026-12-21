@@ -155,6 +155,10 @@ public sealed class CampaignsDomain
     /// `source` is CARRIER, UPSTREAM or BRAND (the carrier suspended the whole brand). A suspension applies to one
     /// carrier, so `status` stays ACTIVE. Subscribe to the CAMPAIGN_SUSPENDED / CAMPAIGN_UNSUSPENDED webhook events
     /// to be told when an entry opens or is lifted.
+    ///
+    /// On a CNP campaign (its `cnp` field is set), `brandId` is the TCR brand ID and there is no Signal House
+    /// brand record for it, so the brand's details are in `cnp.brand`: `{ brandId, displayName, companyName,
+    /// entityType, website, email, phone }`.
     /// </remarks>
     /// <param name="registrationType">Optional registration-type filter ("TEN_DLC", "TOLL_FREE", or "SHORT_CODE").</param>
     /// <param name="search">Search terms, each sent as its own search key; every term must match (at most 5, each term 3 to 100 characters). Free text matches campaignId (also brandId on a staff read of all campaigns); field:term searches one field: campaignId or brandId.</param>
@@ -254,6 +258,34 @@ public sealed class CampaignsDomain
         var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?> { { "groupId", groupId } });
 
         return await _client.RequestAsync($"/campaign/throughput-usage{qs}", HttpMethod.Get, options: options);
+    }
+
+    /// <summary>
+    /// List an account's CNP campaigns, newest share first. A CNP campaign is one a CSP registered in its own TCR
+    /// account and shared with Signal House; it shows up here only after Signal House staff approve or decline it for
+    /// this account. Roles: api, admin, developer, billing, user.
+    /// Response: { data, total, page, limit, totalPages }. Each row is { campaignId, cspId, cspName, sharedAt,
+    /// tcrStatus, sharingStatus, reviewStatus, reviewedAt, decline, withdrawnAt, withdrawnReason, brand, usecase,
+    /// description, campaign }; decline is { explanation, rejectionCategories, declinedAt } or null, and campaign
+    /// is { status, electedAt, submissionQueuedAt, lastError, recheckRequestedAt } or null when this account has no
+    /// campaign for it.
+    /// </summary>
+    /// <param name="groupId">The group identifier.</param>
+    /// <param name="page">Page number (default 1).</param>
+    /// <param name="limit">Results per page (default 25, at most 100).</param>
+    /// <param name="options">Optional per-request overrides.</param>
+    public async Task<SignalHouseResponse> GetGroupCnpCampaignsAsync(
+        string groupId,
+        int? page = null,
+        int? limit = null,
+        RequestOptions? options = null)
+    {
+        HttpClientWrapper.Require(new Dictionary<string, object?> { { "groupId", groupId } });
+
+        var safeGroupId = Uri.EscapeDataString(groupId);
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?> { { "page", page?.ToString() }, { "limit", limit?.ToString() } });
+
+        return await _client.RequestAsync($"/campaign/cnp/group/{safeGroupId}{qs}", HttpMethod.Get, options: options);
     }
 
     /// <summary>
@@ -433,7 +465,9 @@ public sealed class CampaignsDomain
     }
 
     /// <summary>
-    /// Update an existing campaign.
+    /// Update an existing campaign. For a CNP campaign (its cnp field is set), only tag can change; any other field
+    /// returns 400 "This is a CNP campaign registered in your own TCR account. Change it in TCR and we'll pick up the
+    /// changes automatically. Only the tag can be changed here."
     /// </summary>
     /// <param name="campaignData">Fields to update. For a Toll-Free campaign, pass the editable Toll-Free fields under a "tollFree" key (useCase, messageVolume, programSummary, exampleMessage, customerCareEmail, optInImageURLs, optIns, multiNumberReason, useCases, channels, landingId); phoneNumbers cannot be changed — Toll-Free numbers are locked to their campaign. For a 10DLC campaign, an optional "sampleMediaIds" list (up to 5 mediaId strings from UploadSampleMediaAsync) sets the sample MMS media for carrier review.</param>
     public async Task<SignalHouseResponse> UpdateCampaignAsync(
@@ -448,7 +482,9 @@ public sealed class CampaignsDomain
     }
 
     /// <summary>
-    /// Delete a campaign (mark as EXPIRED).
+    /// Delete a campaign (mark as EXPIRED). For a CNP campaign, customers get 400 "This is a CNP campaign registered in
+    /// your own TCR account. To stop it, deactivate it in TCR and we'll expire it here automatically." Signal House
+    /// staff can delete it.
     /// </summary>
     public async Task<SignalHouseResponse> DeleteCampaignAsync(string campaignId, RequestOptions? options = null)
     {
@@ -459,7 +495,9 @@ public sealed class CampaignsDomain
     }
 
     /// <summary>
-    /// Appeal a DCA rejection for a campaign.
+    /// Appeal a DCA rejection for a campaign. For a CNP campaign, only Signal House staff can appeal; customers get
+    /// 400 "This is a CNP campaign. Update it in your TCR account and our team will resubmit it for you." Staff can
+    /// also resubmit a CNP campaign in TCR_UPSTREAM_FAILED, DCA_DRAFT, DCA_DRAFT_FAILED or DCA_REGISTER_FAILED.
     /// </summary>
     public async Task<SignalHouseResponse> AppealDcaRejectionAsync(string campaignId, RequestOptions? options = null)
     {
@@ -470,7 +508,8 @@ public sealed class CampaignsDomain
     }
 
     /// <summary>
-    /// Nudge a connectivity partner to prioritize review of a campaign.
+    /// Nudge a connectivity partner to prioritize review of a campaign. A CNP campaign can't be nudged: every role
+    /// gets 400 "This is a CNP campaign registered in your own TCR account, so it can't be nudged from here."
     /// </summary>
     public async Task<SignalHouseResponse> NudgeDcaForCampaignAsync(string campaignId, RequestOptions? options = null)
     {

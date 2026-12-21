@@ -417,6 +417,12 @@ public sealed class AgentsDomain
     /// "follow_up", "hold_slot" or "send_reminder", each at most once; <c>detail</c> (up to
     /// 200 characters, or null) is shown to staff. Any other promise is held for review. A
     /// non-empty list on webchat or voice is rejected.
+    /// The sms channel also accepts <c>replyHours</c>: <c>{ start, end, days }</c> or null. When
+    /// set, the agent sends by itself on autopilot only in those hours, in the contact's time
+    /// zone; any other reply is held for a person (reason "reply_hours"). <c>start</c> and
+    /// <c>end</c> are 24h "HH:MM" within 09:00 to 21:00, start before end; <c>days</c> lists
+    /// "monday" to "sunday", each at most once. Quiet hours still apply. Null removes the limit.
+    /// Hours on webchat or voice are rejected.
     /// Spoken channels also accept <c>speed</c> (0.7-1.2), <c>stability</c> (0-1),
     /// <c>similarityBoost</c> (0-1), <c>speechModel</c> (how the agent is voiced, chosen
     /// independently of <c>llmModel</c>), <c>turnEagerness</c>
@@ -738,7 +744,9 @@ public sealed class AgentsDomain
     /// List held agent replies (the Pending Replies queue) in a group, newest first. Each draft
     /// carries <c>agentReplyDraftId</c>, <c>groupId</c>, <c>subgroupId</c>, <c>agentProfileId</c>,
     /// <c>conversationId</c>, <c>channel</c>, <c>endpointValue</c>, <c>contactPhoneNumber</c>,
-    /// <c>inboundText</c>, <c>draftText</c>, <c>sentText</c>, <c>reason</c>, <c>status</c>,
+    /// <c>inboundText</c>, <c>draftText</c>, <c>sentText</c>, <c>reason</c>
+    /// ("review_mode", "escalation", "fallback", "guardrail", "quiet_hours", "reply_hours" or
+    /// "autopilot"), <c>status</c>,
     /// <c>decidedBy</c>, <c>decidedAt</c>, <c>sentMessageId</c>, <c>deliveredBy</c> ("signalhouse" or
     /// "external"; null until decided), <c>failureReason</c> ("delivery_unconfirmed" or null),
     /// <c>claimId</c> (the current claim's id; null until claimed), <c>createdAt</c>, and
