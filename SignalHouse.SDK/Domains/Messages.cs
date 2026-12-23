@@ -843,6 +843,59 @@ public sealed class MessagesDomain
     }
 
     /// <summary>
+    /// Send an SMS message to one or more recipients with landline/inactive number filtering.
+    /// </summary>
+    /// <remarks>
+    /// Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are
+    /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
+    /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
+    /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
+    /// </remarks>
+    /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from, or a READY alphanumeric sender ID (e.g. "ACME"; UK recipients and SMS only). Every message from an alphanumeric sender gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments.</param>
+    /// <param name="recipientPhoneNumbers">A single 10+ digit phone number or a list. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
+    /// <param name="messageBody">The SMS message text.</param>
+    /// <param name="statusCallbackUrl">Optional URL to receive delivery status callbacks.</param>
+    /// <param name="enableShortlink">Whether to enable URL shortening in the message body.</param>
+    /// <param name="filterLandlinesAndInactiveNumbers">Whether to filter out landline and inactive numbers before sending.</param>
+    /// <param name="maxQueueSeconds">Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.</param>
+    /// <param name="options">Optional per-request overrides.</param>
+    /// <returns>
+    /// The standardized response. The payload reports the send outcome via requestedRecipientCount,
+    /// enqueuedCount, and failedCount. enqueuedCount is the number of recipients accepted for delivery
+    /// and is 0 when the send was fully blocked (by the moderation filter or a campaign opt-out); the
+    /// request still succeeds in that case, so treat enqueuedCount, not the HTTP status, as the signal
+    /// that a message was accepted. Blocked recipients are returned in insertedMessages with status
+    /// "FAILED"; recipients on the global Do Not Contact list are reported in dncBlockedNumbers with no
+    /// message record. Each FAILED message carries errorCode, a stable machine-readable cause (campaign
+    /// opt-out is "OUT"; null on success or on failures with no assigned code) that is also included on
+    /// the FAILED status-callback payload.
+    /// </returns>
+    public async Task<SignalHouseResponse> SendSmsAsync(
+        string senderPhoneNumber,
+        object recipientPhoneNumbers,
+        string messageBody,
+        string? statusCallbackUrl,
+        bool enableShortlink,
+        bool filterLandlinesAndInactiveNumbers,
+        int maxQueueSeconds,
+        RequestOptions? options = null)
+    {
+        HttpClientWrapper.Require(new Dictionary<string, object?>
+        {
+            { "senderPhoneNumber", senderPhoneNumber },
+            { "recipientPhoneNumbers", recipientPhoneNumbers },
+            { "messageBody", messageBody },
+        });
+
+        object body = filterLandlinesAndInactiveNumbers
+            ? new { senderPhoneNumber, recipientPhoneNumber = recipientPhoneNumbers, messageBody, statusCallbackUrl, enableShortlink, filterLandlinesAndInactiveNumbers, maxQueueSeconds }
+            : new { senderPhoneNumber, recipientPhoneNumber = recipientPhoneNumbers, messageBody, statusCallbackUrl, enableShortlink, maxQueueSeconds };
+
+        return await _client.RequestAsync("/message/sms", HttpMethod.Post, body, options);
+    }
+
+    /// <summary>
     /// Send a P2P message via Rogue Mobile SMPP.
     /// </summary>
     /// <param name="recipientPhoneNumbers">The phone number(s) to send the message to.</param>
@@ -1065,6 +1118,68 @@ public sealed class MessagesDomain
     }
 
     /// <summary>
+    /// Send an MMS message to one or more recipients with optional media attachments and landline/inactive number filtering.
+    /// </summary>
+    /// <remarks>
+    /// Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are
+    /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
+    /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
+    /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
+    /// </remarks>
+    /// <param name="senderPhoneNumber">The digits-only 5-6 digit Short Code or 10+ digit long number to send from.</param>
+    /// <param name="recipientPhoneNumbers">List of 10+ digit recipient phone numbers. A Short Code sender permits exactly one recipient, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.</param>
+    /// <param name="messageBody">The MMS message text.</param>
+    /// <param name="mediaUrls">Optional list of media URLs to attach.</param>
+    /// <param name="statusCallbackUrl">Optional URL to receive delivery status callbacks.</param>
+    /// <param name="enableShortlink">Whether to enable URL shortening in the message body.</param>
+    /// <param name="enableCompression">Whether to compress image attachments.</param>
+    /// <param name="filterLandlinesAndInactiveNumbers">Whether to filter out landline and inactive numbers before sending.</param>
+    /// <param name="maxQueueSeconds">Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.</param>
+    /// <param name="images">Optional list of image streams to attach.</param>
+    /// <param name="imageFileNames">Filenames corresponding to each image stream.</param>
+    /// <param name="options">Optional per-request overrides.</param>
+    /// <returns>
+    /// The standardized response. The payload reports the send outcome via requestedRecipientCount,
+    /// enqueuedCount, and failedCount. enqueuedCount is the number of recipients accepted for delivery
+    /// and is 0 when the send was fully blocked (by the moderation filter or a campaign opt-out); the
+    /// request still succeeds in that case, so treat enqueuedCount, not the HTTP status, as the signal
+    /// that a message was accepted. Blocked recipients are returned in insertedMessages with status
+    /// "FAILED"; recipients on the global Do Not Contact list are reported in dncBlockedNumbers with no
+    /// message record. Each FAILED message carries errorCode, a stable machine-readable cause (campaign
+    /// opt-out is "OUT"; null on success or on failures with no assigned code) that is also included on
+    /// the FAILED status-callback payload.
+    /// </returns>
+    public async Task<SignalHouseResponse> SendMmsAsync(
+        string senderPhoneNumber,
+        List<string> recipientPhoneNumbers,
+        string messageBody,
+        List<string>? mediaUrls,
+        string? statusCallbackUrl,
+        bool enableShortlink,
+        bool enableCompression,
+        bool filterLandlinesAndInactiveNumbers,
+        int maxQueueSeconds,
+        List<Stream>? images = null,
+        List<string>? imageFileNames = null,
+        RequestOptions? options = null)
+    {
+        HttpClientWrapper.Require(new Dictionary<string, object?>
+        {
+            { "senderPhoneNumber", senderPhoneNumber },
+            { "recipientPhoneNumbers", recipientPhoneNumbers },
+        });
+
+        var content = BuildMessageMultipart(
+            senderPhoneNumber, recipientPhoneNumbers, messageBody,
+            mediaUrls, statusCallbackUrl, enableShortlink, enableCompression,
+            filterLandlinesAndInactiveNumbers, images, imageFileNames);
+        content.Add(new StringContent(maxQueueSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)), "maxQueueSeconds");
+
+        return await _client.MultipartRequestAsync("/message/mms", HttpMethod.Post, content, options);
+    }
+
+    /// <summary>
     /// Send a group MMS message to one or more recipients with optional media attachments.
     /// Short Codes do not support group messaging; senderPhoneNumber must be a long number.
     /// </summary>
@@ -1146,6 +1261,58 @@ public sealed class MessagesDomain
             senderPhoneNumber, recipientPhoneNumbers, messageBody,
             mediaUrls, statusCallbackUrl, enableShortlink, enableCompression,
             filterLandlinesAndInactiveNumbers, images, imageFileNames);
+
+        return await _client.MultipartRequestAsync("/message/groupMessage", HttpMethod.Post, content, options);
+    }
+
+    /// <summary>
+    /// Send a group MMS message to one or more recipients with optional media attachments and landline/inactive number filtering.
+    /// Short Codes do not support group messaging; senderPhoneNumber must be a long number.
+    /// </summary>
+    /// <remarks>
+    /// Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are
+    /// all test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing
+    /// test numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS;
+    /// send them separately.
+    /// details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
+    /// </remarks>
+    /// <param name="maxQueueSeconds">Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.</param>
+    /// <returns>
+    /// The standardized response. The payload reports the send outcome via requestedRecipientCount,
+    /// enqueuedCount, and failedCount. enqueuedCount is the number of recipients accepted for delivery
+    /// and is 0 when the send was fully blocked (by the moderation filter or a campaign opt-out); the
+    /// request still succeeds in that case, so treat enqueuedCount, not the HTTP status, as the signal
+    /// that a message was accepted. Blocked recipients are returned in insertedMessages with status
+    /// "FAILED"; recipients on the global Do Not Contact list are reported in dncBlockedNumbers with no
+    /// message record. Each FAILED message carries errorCode, a stable machine-readable cause (campaign
+    /// opt-out is "OUT"; null on success or on failures with no assigned code) that is also included on
+    /// the FAILED status-callback payload.
+    /// </returns>
+    public async Task<SignalHouseResponse> SendGroupMessageAsync(
+        string senderPhoneNumber,
+        List<string> recipientPhoneNumbers,
+        string messageBody,
+        List<string>? mediaUrls,
+        string? statusCallbackUrl,
+        bool enableShortlink,
+        bool enableCompression,
+        bool filterLandlinesAndInactiveNumbers,
+        int maxQueueSeconds,
+        List<Stream>? images = null,
+        List<string>? imageFileNames = null,
+        RequestOptions? options = null)
+    {
+        HttpClientWrapper.Require(new Dictionary<string, object?>
+        {
+            { "senderPhoneNumber", senderPhoneNumber },
+            { "recipientPhoneNumbers", recipientPhoneNumbers },
+        });
+
+        var content = BuildMessageMultipart(
+            senderPhoneNumber, recipientPhoneNumbers, messageBody,
+            mediaUrls, statusCallbackUrl, enableShortlink, enableCompression,
+            filterLandlinesAndInactiveNumbers, images, imageFileNames);
+        content.Add(new StringContent(maxQueueSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)), "maxQueueSeconds");
 
         return await _client.MultipartRequestAsync("/message/groupMessage", HttpMethod.Post, content, options);
     }
