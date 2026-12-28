@@ -165,6 +165,7 @@ public sealed class GroupsDomain
 
     /// <summary>
     /// Update a group. groupData may include optional CNP fields: cspId (string?), defaultCnpSubgroupId (string?).
+    /// Staff only: enableAutoStartStopHelpResponse (bool); false stops the group's automatic STOP, START and HELP replies, and is refused unless the group has a signed Opt-Out Handling Attestation.
     /// </summary>
     public async Task<SignalHouseResponse> UpdateGroupAsync(
         string id,
