@@ -143,4 +143,51 @@ public sealed class InsightsDomain
         });
         return await _client.RequestAsync($"/insights/message{qs}", HttpMethod.Get, options: options);
     }
+
+    /// <summary>
+    /// Get what needs attention on a group's calls in a period, against the period before it: alerts, worst first, and a
+    /// short AI summary of them. status is ready, collecting while the period has fewer than minCalls calls, and disabled
+    /// when voice insights are off for the group. Roles: api, admin, developer, billing, user.
+    /// <c>GET /insights/voice</c>
+    /// </summary>
+    /// <param name="groupId">The Group ID.</param>
+    /// <param name="startDate">Start of the period (ISO-8601 date or timestamp). Required by the API. A timestamp is used as sent; a date names its whole UTC day.</param>
+    /// <param name="endDate">End of the period, inclusive (ISO-8601 date or timestamp). Required by the API.</param>
+    /// <param name="previousStartDate">Start of the period to compare with. Send it with previousEndDate, or neither. Null: the same length of time just before startDate.</param>
+    /// <param name="previousEndDate">End of the period to compare with, inclusive; before startDate.</param>
+    /// <param name="direction">Only "INBOUND" or "OUTBOUND" calls. Null: both.</param>
+    /// <param name="callSource">Filter by call source, a comma-separated list like "AI_VOICE,WEBRTC".</param>
+    /// <param name="subgroupId">Filter by subgroup.</param>
+    /// <param name="number">Filter by phone number: matches part of either side of the call.</param>
+    /// <param name="carrier">Filter by carrier.</param>
+    /// <param name="options">Additional request options.</param>
+    /// <returns>The read: status, groupId, range, generatedAt, totalCalls, minCalls, compared, summary, alerts.</returns>
+    public async Task<SignalHouseResponse> GetVoiceInsightsAsync(
+        string? groupId = null,
+        string? startDate = null,
+        string? endDate = null,
+        string? previousStartDate = null,
+        string? previousEndDate = null,
+        string? direction = null,
+        string? callSource = null,
+        string? subgroupId = null,
+        string? number = null,
+        string? carrier = null,
+        RequestOptions? options = null)
+    {
+        var qs = HttpClientWrapper.GetQueryString(new Dictionary<string, string?>
+        {
+            { "groupId", groupId },
+            { "startDate", startDate },
+            { "endDate", endDate },
+            { "previousStartDate", previousStartDate },
+            { "previousEndDate", previousEndDate },
+            { "direction", direction },
+            { "callSource", callSource },
+            { "subgroupId", subgroupId },
+            { "number", number },
+            { "carrier", carrier },
+        });
+        return await _client.RequestAsync($"/insights/voice{qs}", HttpMethod.Get, options: options);
+    }
 }

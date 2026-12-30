@@ -136,7 +136,8 @@ public sealed class BillingDomain
     }
 
     /// <summary>
-    /// Update the wallet settings for a specific group.
+    /// Update the wallet settings for a specific group. A payment method sent must already be attached
+    /// to the group's billing customer (see <see cref="AddPaymentMethodAsync"/>), otherwise 400.
     /// </summary>
     public async Task<SignalHouseResponse> UpdateWalletAsync(
         string groupId,
@@ -176,7 +177,7 @@ public sealed class BillingDomain
     /// </summary>
     /// <param name="groupId">The group ID.</param>
     /// <param name="amount">Amount in microdollars (e.g. 10_000_000 = $10).</param>
-    /// <param name="paymentMethodId">Optional payment method ID to charge.</param>
+    /// <param name="paymentMethodId">Optional payment method ID to charge. Must already be attached to the group's billing customer (see <see cref="AddPaymentMethodAsync"/>), otherwise 400.</param>
     /// <param name="options">Optional per-request overrides.</param>
     public async Task<SignalHouseResponse> AddFundsAsync(
         string groupId,

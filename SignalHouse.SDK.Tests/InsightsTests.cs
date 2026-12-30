@@ -80,6 +80,30 @@ public sealed class InsightsTests
         Assert.Equal("id", error.ParameterName);
     }
 
+    [Fact]
+    public async Task Get_voice_insights_sends_its_periods_and_filters()
+    {
+        var (client, handler) = CreateClient();
+
+        await client.Insights.GetVoiceInsightsAsync(
+            groupId: "G0000001",
+            startDate: "2026-12-08",
+            endDate: "2026-12-14",
+            previousStartDate: "2026-12-01",
+            previousEndDate: "2026-12-07",
+            direction: "OUTBOUND",
+            callSource: "AI_VOICE",
+            subgroupId: "S0000001",
+            number: "15555550100",
+            carrier: "Verizon");
+
+        Assert.Equal(
+            $"{BaseUrl}/insights/voice?groupId=G0000001&startDate=2026-12-08&endDate=2026-12-14&previousStartDate=2026-12-01"
+            + "&previousEndDate=2026-12-07&direction=OUTBOUND&callSource=AI_VOICE&subgroupId=S0000001&number=15555550100&carrier=Verizon",
+            Assert.Single(handler.Urls));
+        Assert.Equal(HttpMethod.Get, Assert.Single(handler.Methods));
+    }
+
     private static (SignalHouseClient Client, CaptureHandler Handler) CreateClient()
     {
         var handler = new CaptureHandler();

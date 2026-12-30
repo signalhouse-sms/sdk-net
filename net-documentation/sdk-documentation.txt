@@ -596,6 +596,16 @@ INSIGHTS  (client.Insights)
     template figures for the last 7 days. status is ready or disabled.
     Required: id.
 
+  GetVoiceInsightsAsync(string? groupId, string? startDate, string? endDate,
+      string? previousStartDate, string? previousEndDate, string? direction,
+      string? callSource, string? subgroupId, string? number,
+      string? carrier, RequestOptions? options)
+    GET /insights/voice. What needs attention on a group's calls in a period,
+    against the period before it: alerts, worst first, and a short AI summary.
+    A timestamp is used as sent; a date names its whole UTC day. Without a
+    previous period, the same length of time just before is compared. status is
+    ready, collecting or disabled. Required by the API: startDate, endDate.
+
 
 LANDINGS  (client.Landings)
 --------------------------------------------------------------------------------

@@ -1136,6 +1136,10 @@ public sealed class AgentsDomain
 
     /// <summary>
     /// Update an agent tool. The scope is immutable; a supplied <c>webhookUrl</c> is SSRF-checked.
+    /// Moving <c>webhookUrl</c> to a different origin (scheme, host or port) while the tool has stored
+    /// credentials also requires <c>webhookAuth</c> in the same request, otherwise 400: send the
+    /// credentials for the new endpoint, or <c>null</c> to remove the stored ones. Answers 409 if the
+    /// tool's <c>webhookUrl</c> or <c>webhookAuth</c> changed while the request ran: read the tool and retry.
     /// Allowed roles: api, admin, developer.
     /// <c>PUT /agent/tools/:id</c>.
     /// </summary>
